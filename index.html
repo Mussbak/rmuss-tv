@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0d">
+<title>RMUSS TV</title>
+<style>
+:root{--bg:#0b0b0d;--card:#17171b;--card2:#222228;--acc:#FFC107;--mut:#9a9aa5}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:#fff;font-family:system-ui,Arial,sans-serif}
+body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:5;background:rgba(11,11,13,.96);padding:calc(10px + env(safe-area-inset-top)) 12px 8px}
+.top{display:flex;align-items:center;justify-content:space-between}
+.logo{font-size:26px;font-weight:900;color:var(--acc);letter-spacing:1px}
+.ico{width:42px;height:42px;border:0;border-radius:12px;background:var(--card);color:#fff;font-size:18px}
+#status{font-size:12px;color:var(--acc);font-weight:700;margin:2px 0 8px;min-height:15px}
+.tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.tabs button{flex:1;min-width:max-content;padding:10px 14px;border:0;border-radius:20px;background:var(--card);color:var(--mut);font-weight:700;font-size:13px}
+.tabs button.on{background:var(--acc);color:#000}
+.filters{display:flex;gap:6px;margin-top:8px}
+input,select{width:100%;padding:12px;margin:0;border-radius:12px;border:0;background:var(--card);color:#fff;font-size:15px}
+.filters input{flex:1.4}.filters select{flex:1;min-width:0}
+main{padding:8px 12px}
+#count{font-size:12px;color:var(--mut);margin:4px 2px}
+#liste{list-style:none;margin:0;padding:0}
+#liste li{display:flex;align-items:center;background:var(--card);border-radius:12px;margin:6px 0;content-visibility:auto;contain-intrinsic-size:auto 52px}
+#liste li.active{background:var(--acc);color:#000;font-weight:700}
+.nm{flex:1;padding:14px;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.star{border:0;background:none;color:var(--acc);font-size:22px;padding:10px 14px}
+li.active .star{color:#000}
+.btn{display:block;width:100%;padding:13px;margin:6px 0;border:0;border-radius:12px;font-weight:700;font-size:15px;background:var(--card2);color:#fff}
+.btn.w{background:#fff;color:#000}
+.row{display:flex;gap:6px}.row .btn{flex:1}
+.panel{position:fixed;inset:0;z-index:10;background:var(--bg);overflow:auto;padding:calc(12px + env(safe-area-inset-top)) 14px 40px}
+.panel input{margin:6px 0}
+.panel h2,.panel h3{margin:10px 0}
+#eps{list-style:none;padding:0;margin:10px 0}
+#eps li{background:var(--card);border-radius:12px;margin:6px 0;padding:14px;font-size:15px}
+#vwrap{padding:0 12px}
+video{width:100%;height:230px;background:#000;border-radius:12px;margin-top:8px}
+#now{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card2);padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;align-items:center}
+#now span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+#now button{width:auto;margin:0;padding:10px 16px;background:#FF6A00;color:#fff}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="top">
+    <div class="logo">⭐ RMUSS</div>
+    <button class="ico" onclick="togglePanel()">⚙️</button>
+  </div>
+  <div id="status">VERSION GRATUITE</div>
+  <nav class="tabs">
+    <button data-t="live" class="on" onclick="selectTab('live')">📺 TV</button>
+    <button data-t="vod" onclick="selectTab('vod')">🎬 Films</button>
+    <button data-t="series" onclick="selectTab('series')">📚 Séries</button>
+    <button data-t="fav" onclick="selectTab('fav')">⭐ Favoris</button>
+    <button data-t="recent" onclick="selectTab('recent')">🕘 Récents</button>
+  </nav>
+  <div class="filters">
+    <input id="search" placeholder="🔍 Rechercher..." autocomplete="off">
+    <select id="cat"></select>
+  </div>
+</header>
+
+<div id="vwrap" hidden>
+  <video id="player" controls playsinline></video>
+  <div class="row">
+    <button class="btn" onclick="pleinEcran()" style="background:var(--acc);color:#000">PLEIN ÉCRAN</button>
+    <button class="btn" id="btnFill" onclick="remplissage()">REMPLISSAGE : OUI</button>
+  </div>
+</div>
+
+<main>
+  <div id="count"></div>
+  <ul id="liste"></ul>
+  <button class="btn" id="more" hidden>Voir plus</button>
+</main>
+
+<div id="now" hidden>
+  <span id="nowName"></span>
+  <button class="btn" onclick="ouvrirVLC()">▶ VLC</button>
+</div>
+
+<section id="serie" class="panel" hidden>
+  <div class="top"><button class="ico" onclick="fermerSerie()">←</button></div>
+  <h2 id="serieTitre"></h2>
+  <select id="saison" hidden></select>
+  <ul id="eps"></ul>
+</section>
+
+<section id="panel" class="panel" hidden>
+  <div class="top"><h2>⚙️ Compte</h2><button class="ico" onclick="togglePanel(false)">✕</button></div>
+  <input id="server" placeholder="http://serveur:port" inputmode="url" autocapitalize="off" autocomplete="off">
+  <input id="user" placeholder="Username" autocapitalize="off" autocomplete="username">
+  <input id="pass" type="password" placeholder="Password" autocomplete="current-password">
+  <button class="btn w" onclick="connecter()">CONNECTER</button>
+  <button class="btn" onclick="testerServeur()">🔍 TESTER SERVEUR</button>
+  <div class="row">
+    <button class="btn" id="btnLect" onclick="toggleLecteur()"></button>
+    <button class="btn" id="btnFmt" onclick="toggleFormat()"></button>
+  </div>
+  <h3>Premium</h3>
+  <button class="btn" style="background:#25D366" onclick="commander()">💬 COMMANDER PREMIUM</button>
+  <button class="btn" style="background:#00A651" onclick="alert('Wave 2000F au 01 01 46 08 04 puis envoie la capture')">DEVENIR PREMIUM - 2000F</button>
+  <input id="code" placeholder="Code Premium">
+  <button class="btn w" onclick="valider()">VALIDER MON CODE</button>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const enc = encodeURIComponent;
+const jget = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
+const jset = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+
+let S = localStorage.getItem('server') || '';
+let U = localStorage.getItem('user') || '';
+let P = localStorage.getItem('pass') || '';
+let prem = !!localStorage.getItem('isPremium');
+let mode = localStorage.getItem('mode') || 'vlc';
+let fmt = localStorage.getItem('fmt') || 'm3u8';
+let tab = 'live', cat = '', q = '', limit = 60, view = [];
+const cache = {}, cats = {};
+let favs = jget('favs', []), recent = jget('recent', []);
+let dl = '', dn = '', curKey = '', hls = null, wd = null, fill = true;
+const pl = $('player');
+const IN_APP = /; wv\)/.test(navigator.userAgent);
+const NATIVE = !!window.RmussNative;
+pl.style.objectFit = 'fill';
+
+const key = it => it.t + ':' + it.id;
+const slim = it => ({ t: it.t, id: it.id, name: it.name, cat: it.cat, ext: it.ext });
+const setStatus = t => { $('status').textContent = t; };
+
+/* ---------- réseau ---------- */
+async function fpx(u) {
+  const essais = [
+    u,
+    'https://corsproxy.io/?url=' + enc(u),
+    'https://api.allorigins.win/raw?url=' + enc(u),
+    'https://api.codetabs.com/v1/proxy/?quest=' + enc(u)
+  ];
+  let derniere = '';
+  for (const url of essais) {
+    try {
+      const ctrl = new AbortController();
+      const to = setTimeout(() => ctrl.abort(), 12000);
+      const r = await fetch(url, { signal: ctrl.signal });
+      clearTimeout(to);
+      if (!r.ok) { derniere = 'HTTP ' + r.status; continue; }
+      const txt = await r.text();
+      try { return JSON.parse(txt); } catch (e) { derniere = 'Réponse non valide'; }
+    } catch (e) {
+      derniere = e.name === 'AbortError' ? 'Délai dépassé' : e.message;
+    }
+  }
+  throw new Error("Impossible de joindre le serveur (" + derniere + "). Vérifie ta connexion, l'adresse/le port, ou que l'abonnement est actif.");
+}
+
+function apiUrl(action, extra) {
+  return S + '/player_api.php?username=' + enc(U) + '&password=' + enc(P) + '&action=' + action + (extra || '');
+}
+
+function mk(it) {
+  const b = enc(U) + '/' + enc(P) + '/' + it.id;
+  if (it.t === 'live') return S + '/live/' + b + '.' + fmt;
+  if (it.t === 'vod') return S + '/movie/' + b + '.' + (it.ext || 'mp4');
+  return S + '/series/' + b + '.' + (it.ext || 'mp4');
+}
+
+/* ---------- compte ---------- */
+function lireChamps() {
+  const s = $('server').value.trim().replace(/\/+$/, '');
+  const u = $('user').value.trim();
+  const p = $('pass').value.trim();
+  if (!s || !u || !p) { alert('Remplis tout'); return false; }
+  S = /^https?:\/\//i.test(s) ? s : 'http://' + s;
+  U = u; P = p;
+  localStorage.setItem('server', S);
+  localStorage.setItem('user', U);
+  localStorage.setItem('pass', P);
+  return true;
+}
+
+function togglePanel(open) {
+  const p = $('panel');
+  const o = open === undefined ? p.hidden : open;
+  p.hidden = !o;
+  if (o) { $('server').value = S; $('user').value = U; $('pass').value = P; }
+}
+
+async function connecter() {
+  if (!lireChamps()) return;
+  for (const k in cache) delete cache[k];
+  togglePanel(false);
+  const ok = await selectTab(['live', 'vod', 'series'].includes(tab) ? tab : 'live');
+  if (!ok) togglePanel(true);
+}
+
+async function testerServeur() {
+  if (!lireChamps()) return;
+  setStatus('TEST...');
+  try {
+    const d = await fpx(apiUrl('get_live_streams'));
+    if (!Array.isArray(d)) throw new Error('Identifiants refusés ou réponse invalide');
+    setStatus('SERVEUR OK - ' + d.length + ' chaînes');
+    alert('OK ' + d.length + ' chaînes');
+  } catch (e) {
+    setStatus('ERREUR');
+    alert(e.message);
+  }
+}
+
+function valider() {
+  if ($('code').value.trim() === 'RMUSS2000') {
+    localStorage.setItem('isPremium', '1');
+    prem = true;
+    setStatus('⭐ PREMIUM ACTIF !');
+    delete cache.live;
+    togglePanel(false);
+    alert('Bienvenue Premium');
+    if (tab === 'live') selectTab('live');
+  } else {
+    alert('Code incorrect');
+  }
+}
+
+function commander() {
+  window.open('https://wa.me/2250101460804?text=' + enc('Bonjour RMUSS, je veux PREMIUM'), '_blank');
+}
+
+/* ---------- chargement ---------- */
+const ACTIONS = {
+  live:   ['get_live_streams', 'get_live_categories'],
+  vod:    ['get_vod_streams', 'get_vod_categories'],
+  series: ['get_series', 'get_series_categories']
+};
+const GRATUIT = ['France 2', 'TF1', 'M6', 'Canal+', 'Bein Sports 1', 'RTS 1', 'France 24', 'Novelas TV', 'Trace Africa', 'A+'];
+
+async function charger(t) {
+  setStatus('CHARGEMENT...');
+  try {
+    const [a, c] = ACTIONS[t];
+    const [d, cd] = await Promise.all([fpx(apiUrl(a)), fpx(apiUrl(c)).catch(() => [])]);
+    if (!Array.isArray(d)) throw new Error('Identifiants refusés ou réponse invalide');
+
+    let items = d.map(o => {
+      const id = o.stream_id || o.series_id;
+      return {
+        t, id,
+        name: o.name || ('#' + id),
+        cat: String(o.category_id == null ? '' : o.category_id),
+        ext: o.container_extension || (t === 'vod' ? 'mp4' : '')
+      };
+    });
+
+    if (!prem && t === 'live') {
+      items = items.filter(x => GRATUIT.some(g => x.name.toLowerCase().includes(g.toLowerCase()))).slice(0, 10);
+    }
+
+    const noms = {};
+    (Array.isArray(cd) ? cd : []).forEach(c2 => { noms[String(c2.category_id)] = c2.category_name; });
+    const vus = new Set(items.map(x => x.cat));
+    cats[t] = [...vus].filter(Boolean)
+      .map(id => ({ id, name: noms[id] || ('Catégorie ' + id) }))
+      .sort((x, y) => x.name.localeCompare(y.name));
+
+    cache[t] = items;
+    setStatus(prem ? 'PREMIUM ACTIVÉ' : 'VERSION GRATUITE');
+    return true;
+  } catch (e) {
+    setStatus('ERREUR');
+    alert(e.message);
+    return false;
+  }
+}
+
+/* ---------- onglets / liste ---------- */
+async function selectTab(t) {
+  tab = t; cat = ''; q = ''; limit = 60;
+  $('search').value = '';
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+  const stream = !!ACTIONS[t];
+  $('cat').hidden = !stream;
+  let ok = true;
+  if (stream) {
+    if (!S) { togglePanel(true); return false; }
+    if (!cache[t]) {
+      $('liste').textContent = '';
+      $('count').textContent = 'Chargement…';
+      $('more').hidden = true;
+      ok = await charger(t);
+      if (tab !== t) return ok;
+    }
+    fillCats();
+  }
+  render();
+  return ok;
+}
+
+function fillCats() {
+  const sel = $('cat');
+  sel.textContent = '';
+  sel.add(new Option('Toutes les catégories', ''));
+  (cats[tab] || []).forEach(c => sel.add(new Option(c.name, c.id)));
+}
+
+function courante() {
+  let b = tab === 'fav' ? favs : tab === 'recent' ? recent : (cache[tab] || []);
+  if (cat) b = b.filter(x => x.cat === cat);
+  if (q) { const k = q.toLowerCase(); b = b.filter(x => x.name.toLowerCase().includes(k)); }
+  return b;
+}
+
+const ICONES = { live: '📺 ', vod: '🎬 ', series: '📚 ' };
+
+function render() {
+  view = courante();
+  const ul = $('liste');
+  const f = document.createDocumentFragment();
+  view.slice(0, limit).forEach((it, i) => {
+    const li = document.createElement('li');
+    li.dataset.i = i;
+    if (key(it) === curKey) li.classList.add('active');
+    const nm = document.createElement('div');
+    nm.className = 'nm';
+    nm.textContent = ((tab === 'fav' || tab === 'recent') ? ICONES[it.t] || '' : '') + it.name;
+    const st = document.createElement('button');
+    st.className = 'star';
+    st.textContent = estFav(it) ? '★' : '☆';
+    li.append(nm, st);
+    f.appendChild(li);
+  });
+  ul.textContent = '';
+  ul.appendChild(f);
+  let txt = view.length + ' élément' + (view.length > 1 ? 's' : '');
+  if (!prem && tab === 'live') txt += ' · version gratuite';
+  if (!view.length && tab === 'fav') txt = 'Aucun favori : appuie sur ☆ à côté d\'un titre';
+  if (!view.length && tab === 'recent') txt = 'Rien regardé pour le moment';
+  $('count').textContent = txt;
+  $('more').hidden = view.length <= limit;
+}
+
+$('liste').addEventListener('click', e => {
+  const li = e.target.closest('li');
+  if (!li) return;
+  const it = view[+li.dataset.i];
+  if (!it) return;
+  if (e.target.closest('.star')) { toggleFav(it, e.target.closest('.star')); return; }
+  jouer(it);
+});
+let tm;
+$('search').addEventListener('input', e => {
+  clearTimeout(tm);
+  tm = setTimeout(() => { q = e.target.value.trim(); limit = 60; render(); }, 200);
+});
+$('cat').addEventListener('change', e => { cat = e.target.value; limit = 60; render(); });
+$('more').addEventListener('click', () => { limit += 60; render(); });
+
+/* ---------- favoris / récents ---------- */
+const estFav = it => favs.some(x => key(x) === key(it));
+
+function toggleFav(it, btn) {
+  if (estFav(it)) favs = favs.filter(x => key(x) !== key(it));
+  else favs.unshift(slim(it));
+  jset('favs', favs);
+  if (tab === 'fav') render(); else btn.textContent = estFav(it) ? '★' : '☆';
+}
+
+function addRecent(it) {
+  recent = recent.filter(x => key(x) !== key(it));
+  recent.unshift(slim(it));
+  recent = recent.slice(0, 20);
+  jset('recent', recent);
+}
+
+/* ---------- séries ---------- */
+async function ouvrirSerie(it) {
+  addRecent(it);
+  $('serie').hidden = false;
+  $('serieTitre').textContent = it.name;
+  $('saison').hidden = true;
+  $('eps').textContent = 'Chargement…';
+  try {
+    const d = await fpx(apiUrl('get_series_info', '&series_id=' + enc(it.id)));
+    const eps = d && d.episodes;
+    if (!eps || !Object.keys(eps).length) throw new Error('Aucun épisode trouvé');
+    const saisons = Object.keys(eps).sort((a, b) => a - b);
+    const sel = $('saison');
+    sel.textContent = '';
+    saisons.forEach(s => sel.add(new Option('Saison ' + s, s)));
+    sel.hidden = false;
+    const show = s => {
+      const ul = $('eps');
+      ul.textContent = '';
+      (eps[s] || []).forEach((e, i) => {
+        const n = e.episode_num || (i + 1);
+        const li = document.createElement('li');
+        li.textContent = '▶ Épisode ' + n + (e.title ? ' – ' + e.title : '');
+        li.onclick = () => jouer(
+          { t: 'ep', id: e.id, ext: e.container_extension || 'mp4', name: it.name, cat: '' },
+          it.name + ' S' + s + 'E' + n
+        );
+        ul.appendChild(li);
+      });
+    };
+    sel.onchange = () => show(sel.value);
+    show(saisons[0]);
+  } catch (e) {
+    $('eps').textContent = e.message;
+  }
+}
+function fermerSerie() { $('serie').hidden = true; }
+
+/* ---------- lecture ---------- */
+function jouer(it, nom) {
+  if (it.t === 'series') { ouvrirSerie(it); return; }
+  dl = mk(it);
+  dn = nom || it.name;
+  curKey = key(it);
+  if (it.t !== 'ep') addRecent(it);
+  $('now').hidden = false;
+  $('nowName').textContent = dn;
+  document.querySelectorAll('#liste li').forEach(li => {
+    const x = view[+li.dataset.i];
+    li.classList.toggle('active', !!x && key(x) === curKey);
+  });
+  if (mode === 'vlc' && (NATIVE || !IN_APP)) ouvrirVLC(); else lireIci();
+}
+
+function ouvrirVLC() {
+  if (!dl) { alert('Choisis un titre'); return; }
+  if (NATIVE) { setStatus('CHOISIS TON LECTEUR : ' + dn); window.RmussNative.playVideo(dl); return; }
+  if (IN_APP) { lireIci(); return; }
+  const u = new URL(dl);
+  const scheme = u.protocol.replace(':', '');
+  setStatus('CHOISIS TON LECTEUR : ' + dn);
+  window.location.href = 'intent://' + u.host + u.pathname + u.search +
+    '#Intent;scheme=' + scheme + ';action=android.intent.action.VIEW;type=video/*;end';
+}
+
+function arreter() {
+  if (hls) { hls.destroy(); hls = null; }
+  clearTimeout(wd);
+}
+
+function lireIci() {
+  arreter();
+  setStatus('LECTURE : ' + dn);
+  if (!IN_APP && window.Hls && Hls.isSupported() && dl.includes('.m3u8')) {
+    hls = new Hls({
+      maxBufferLength: 30,
+      maxMaxBufferLength: 60,
+      liveSyncDurationCount: 4,
+      manifestLoadingMaxRetry: 6,
+      levelLoadingMaxRetry: 6,
+      fragLoadingMaxRetry: 6
+    });
+    hls.loadSource(dl);
+    hls.attachMedia(pl);
+    hls.on(Hls.Events.MANIFEST_PARSED, () => pl.play().catch(() => {}));
+    hls.on(Hls.Events.ERROR, (e, d) => {
+      if (!d.fatal) return;
+      if (d.type === Hls.ErrorTypes.NETWORK_ERROR) hls.startLoad();
+      else if (d.type === Hls.ErrorTypes.MEDIA_ERROR) hls.recoverMediaError();
+      else { setStatus('ERREUR LECTURE - essaie VLC ou le format TS'); arreter(); }
+    });
+  } else {
+    pl.src = dl;
+    pl.play().catch(() => {});
+  }
+}
+
+pl.addEventListener('waiting', () => {
+  clearTimeout(wd);
+  wd = setTimeout(() => { if (mode === 'page' && dl) lireIci(); }, 10000);
+});
+pl.addEventListener('playing', () => clearTimeout(wd));
+pl.addEventListener('error', () => {
+  if (dl) setStatus('ERREUR VIDÉO (code ' + (pl.error ? pl.error.code : '?') + ') - essaie le format TS');
+});
+
+function pleinEcran() {
+  if (pl.requestFullscreen) pl.requestFullscreen();
+  else if (pl.webkitEnterFullscreen) pl.webkitEnterFullscreen();
+  pl.play().catch(() => {});
+}
+function remplissage() {
+  fill = !fill;
+  pl.style.objectFit = fill ? 'fill' : 'contain';
+  $('btnFill').textContent = fill ? 'REMPLISSAGE : OUI' : 'REMPLISSAGE : NON';
+}
+
+function majBoutons() {
+  $('btnLect').textContent = 'LECTEUR : ' + ((mode === 'vlc' && (NATIVE || !IN_APP)) ? 'VLC' : 'INTÉGRÉ');
+  $('btnFmt').textContent = 'FORMAT : ' + fmt.toUpperCase();
+  $('vwrap').hidden = !(mode === 'page' || (IN_APP && !NATIVE));
+}
+function toggleLecteur() {
+  if (IN_APP && !NATIVE) { alert('Dans cette appli, VLC ne peut pas être ouvert : le lecteur intégré est utilisé.'); return; }
+  mode = mode === 'vlc' ? 'page' : 'vlc';
+  localStorage.setItem('mode', mode);
+  if (mode === 'vlc') { arreter(); pl.pause(); }
+  majBoutons();
+}
+function toggleFormat() {
+  fmt = fmt === 'm3u8' ? 'ts' : 'm3u8';
+  localStorage.setItem('fmt', fmt);
+  majBoutons();
+}
+
+/* ---------- démarrage ---------- */
+majBoutons();
+if (prem) setStatus('PREMIUM ACTIVÉ');
+selectTab('live');
+</script>
+</body>
+</html>
