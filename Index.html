@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dore">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0d">
+<title>RMUSS TV</title>
+<style>
+:root{--bg:#0b0b0d;--card:#17171b;--card2:#222228;--acc:#FFC107;--mut:#b4b4c0;--txt:#ffffff;--hdr:rgba(11,11,13,.96)}
+html[data-theme="clair"]{--bg:#f4f4f7;--card:#ffffff;--card2:#e2e2e9;--acc:#b86b00;--mut:#4a4a56;--txt:#111114;--hdr:rgba(244,244,247,.97)}
+html[data-theme="contraste"]{--bg:#000000;--card:#000000;--card2:#1c1c1c;--acc:#ffe000;--mut:#ffffff;--txt:#ffffff;--hdr:#000000}
+html[data-theme="clair"] #liste li,html[data-theme="clair"] #eps li,html[data-theme="clair"] #epgListe li,html[data-theme="clair"] .ico,html[data-theme="clair"] .tabs button,html[data-theme="clair"] input,html[data-theme="clair"] select{border:1px solid #cfcfd9}
+html[data-theme="contraste"] #liste li,html[data-theme="contraste"] #eps li,html[data-theme="contraste"] #epgListe li,html[data-theme="contraste"] .ico,html[data-theme="contraste"] .tabs button,html[data-theme="contraste"] .btn,html[data-theme="contraste"] input,html[data-theme="contraste"] select{border:2px solid #fff}
+html[data-theme="contraste"] #now{border-top:2px solid #fff}
+html[data-size="grand"] body{zoom:1.2}
+::placeholder{color:var(--mut);opacity:1}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,Arial,sans-serif}
+body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:5;background:var(--hdr);padding:calc(10px + env(safe-area-inset-top)) 12px 8px}
+.top{display:flex;align-items:center;justify-content:space-between}
+.logo{font-size:26px;font-weight:900;color:var(--acc);letter-spacing:1px}
+.ico{width:42px;height:42px;border:0;border-radius:12px;background:var(--card);color:var(--txt);font-size:18px}
+#status{font-size:13px;color:var(--acc);font-weight:700;margin:2px 0 8px;min-height:15px}
+.tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.tabs button{flex:1;min-width:max-content;padding:10px 14px;border:0;border-radius:20px;background:var(--card);color:var(--mut);font-weight:700;font-size:14px}
+.tabs button.on{background:var(--acc);color:#000}
+.filters{display:flex;gap:6px;margin-top:8px}
+input,select{width:100%;padding:12px;margin:0;border-radius:12px;border:0;background:var(--card);color:var(--txt);font-size:15px}
+.filters input{flex:1.4}.filters select{flex:1;min-width:0}
+main{padding:8px 12px}
+#count{font-size:14px;color:var(--mut);margin:4px 2px}
+#liste{list-style:none;margin:0;padding:0}
+#liste li{display:flex;align-items:center;background:var(--card);border-radius:12px;margin:6px 0;content-visibility:auto;contain-intrinsic-size:auto 52px}
+#liste li.active{background:var(--acc);color:#000;font-weight:700}
+.nm{flex:1;padding:14px;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.star{border:0;background:none;color:var(--acc);font-size:22px;padding:10px 14px}
+li.active .star{color:#000}
+.btn{display:block;width:100%;padding:13px;margin:6px 0;border:0;border-radius:12px;font-weight:700;font-size:15px;background:var(--card2);color:var(--txt)}
+.btn.w{background:var(--txt);color:var(--bg)}
+.row{display:flex;gap:6px}.row .btn{flex:1}
+.panel{position:fixed;inset:0;z-index:10;background:var(--bg);overflow:auto;padding:calc(12px + env(safe-area-inset-top)) 14px 40px}
+.panel input{margin:6px 0}
+.panel h2,.panel h3{margin:10px 0}
+#eps{list-style:none;padding:0;margin:10px 0}
+#eps li{background:var(--card);border-radius:12px;margin:6px 0;padding:14px;font-size:15px}
+#vwrap{padding:0 12px}
+video{width:100%;height:230px;background:#000;border-radius:12px;margin-top:8px}
+#now{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card2);padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;align-items:center}
+#now .nowtxt{flex:1;min-width:0;font-size:14px}
+#now .nowtxt div,#now .nowtxt small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#now small{color:var(--mut);font-size:13px}
+.ico.on{background:var(--acc);color:#000}
+.info{border:0;background:none;font-size:18px;padding:10px 8px}
+#epgListe{list-style:none;padding:0;margin:10px 0}
+#epgListe li{background:var(--card);border-radius:12px;margin:6px 0;padding:14px}
+#epgListe li.on{border-left:4px solid var(--acc)}
+#epgListe p{margin:6px 0 0;color:var(--mut);font-size:14px}
+#now button{width:auto;margin:0;padding:10px 16px;background:#FF6A00;color:#fff}
+
+:focus-visible{outline:4px solid var(--acc);outline-offset:2px}
+#liste li:focus-within{box-shadow:0 0 0 3px var(--acc)}
+@media (min-width:900px){
+  body{max-width:1000px;margin:0 auto}
+  .nm{font-size:22px;padding:20px}
+  .tabs button{font-size:18px;padding:14px 20px}
+  .btn{font-size:20px;padding:18px}
+  input,select{font-size:20px;padding:16px}
+  #now .nowtxt{font-size:18px}
+}
+@media (min-width:900px){
+  header{padding-left:5vw;padding-right:5vw;padding-top:calc(4vh + env(safe-area-inset-top))}
+  main{padding-left:5vw;padding-right:5vw}
+  #vwrap{padding:0 5vw}
+  #now{padding:10px 5vw calc(4vh + env(safe-area-inset-bottom))}
+  .panel{padding:5vh 6vw}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;align-items:start}
+  #panel .grp{margin:8px 0}
+  .grp .btn,.grp input,.grp select{font-size:19px}
+  html[data-theme="dore"] main{margin:10px 5vw}
+  html[data-theme="dore"] body::before{inset:2.5vh 2.5vw}
+}
+.sugg{display:flex;flex-wrap:wrap;gap:6px}
+.sugg .btn{width:auto;flex:1 1 45%;margin:0}
+#loader{position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));z-index:30;background:var(--card2);color:var(--txt);border:2px solid var(--acc);border-radius:14px;padding:14px 16px 18px;display:flex;gap:14px;align-items:center;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+#loader small{display:block;color:var(--mut);margin-top:2px}
+.spin{width:26px;height:26px;border-radius:50%;border:4px solid var(--mut);border-top-color:var(--acc);animation:tourne .9s linear infinite;flex:none}
+#loader .bar{position:absolute;left:0;bottom:0;height:5px;width:40%;background:var(--acc);border-radius:3px;animation:va 1.2s ease-in-out infinite}
+@keyframes tourne{to{transform:rotate(360deg)}}
+@keyframes va{0%{left:-40%}100%{left:100%}}
+@media (prefers-reduced-motion:reduce){.spin,#loader .bar{animation:none}}
+html[data-theme="dore"]{--bg:#0a0907;--card:#15120b;--card2:#201b0e;--acc:#e0b84a;--mut:#d3c493;--txt:#fff6dc;--hdr:rgba(10,9,7,.97);--gold:#e0b84a}
+html[data-theme="dore"] .logo{background:linear-gradient(180deg,#fff3b0 0%,#e0b84a 45%,#a8741a 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+html[data-theme="dore"] #liste li,html[data-theme="dore"] #eps li,html[data-theme="dore"] #epgListe li,html[data-theme="dore"] .ico,html[data-theme="dore"] .tabs button,html[data-theme="dore"] .btn,html[data-theme="dore"] input,html[data-theme="dore"] select{border:1.5px solid var(--gold)}
+html[data-theme="dore"] #now{border-top:2px solid var(--gold)}
+html[data-theme="dore"] main{border:2px solid var(--gold);border-radius:18px;margin:10px 12px;padding:8px 10px 12px;box-shadow:0 0 14px rgba(224,184,74,.25)}
+html[data-theme="dore"] body::before{content:"";position:fixed;inset:5px;border:2px solid var(--gold);border-radius:20px;pointer-events:none;z-index:60;box-shadow:0 0 16px rgba(224,184,74,.4),inset 0 0 14px rgba(224,184,74,.18)}
+html[data-theme="dore"] .panel{inset:16px;border:2px solid var(--gold);border-radius:18px;box-shadow:0 0 0 100vmax var(--bg)}
+html[data-theme="dore"] .grp{border-color:var(--gold)}
+.grp{border:2px solid rgba(255,255,255,.14);border-radius:16px;padding:14px 14px 6px;margin:12px 0}
+html[data-theme="clair"] .grp{border-color:#cfcfd9}
+html[data-theme="contraste"] .grp{border-color:#fff}
+.grp h3{margin:0 0 10px;font-size:18px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="top">
+    <div class="logo"><img id="logoImg" src="logo.png" alt="" style="display:none;height:36px;vertical-align:middle;margin-right:8px" onload="this.style.display='inline-block';document.getElementById('logoStar').style.display='none'" onerror="this.remove()"><span id="logoStar">⭐</span> RMUSS</div>
+    <button class="ico" onclick="togglePanel()">⚙️</button>
+  </div>
+  <div id="status">Prêt</div>
+  <nav class="tabs">
+    <button data-t="live" class="on" onclick="selectTab('live')">📺 TV</button>
+    <button data-t="vod" onclick="selectTab('vod')">🎬 Films</button>
+    <button data-t="series" onclick="selectTab('series')">📚 Séries</button>
+    <button data-t="fav" onclick="selectTab('fav')">⭐ Favoris</button>
+    <button data-t="recent" onclick="selectTab('recent')">🕘 Récents</button>
+    <button data-t="m3u" onclick="selectTab('m3u')">📡 Playlists</button>
+  </nav>
+  <select id="plSel" hidden style="margin-top:8px" onchange="choisirPlaylist(this.value)"></select>
+  <div class="filters">
+    <input id="search" placeholder="🔍 Rechercher..." autocomplete="off">
+    <select id="cat"></select>
+    <button class="ico" id="btnFmtTop" onclick="toggleFormat()" title="Format du flux" style="width:auto;height:auto;padding:0 14px;font-weight:700;font-size:15px"></button>
+    <button class="ico" id="btn4k" onclick="toggle4k()" style="width:auto;height:auto;padding:0 14px;font-weight:700;font-size:15px">4K</button>
+  </div>
+</header>
+
+<div id="vwrap" hidden>
+  <video id="player" controls playsinline></video>
+  <div class="row">
+    <button class="btn" onclick="pleinEcran()" style="background:var(--acc);color:#000">PLEIN ÉCRAN</button>
+    <button class="btn" id="btnFill" onclick="remplissage()">REMPLISSAGE : OUI</button>
+  </div>
+</div>
+
+<main>
+  <div id="count"></div>
+  <ul id="liste"></ul>
+  <button class="btn" id="more" hidden>Voir plus</button>
+</main>
+
+<div id="now" hidden>
+  <div class="nowtxt" onclick="if (curItem) ouvrirEpg(curItem)"><div id="nowName"></div><small id="nowEpg"></small></div>
+  <button class="btn" onclick="ouvrirVLC()">▶ VLC</button>
+</div>
+
+<div id="loader" hidden><div class="spin"></div><div><b id="loaderMsg"></b><small id="loaderSub"></small></div><div class="bar"></div></div>
+
+<section id="epg" class="panel" hidden>
+  <div class="top"><button class="ico" onclick="fermerEpg()">←</button></div>
+  <h2 id="epgTitre"></h2>
+  <ul id="epgListe"></ul>
+</section>
+
+<section id="serie" class="panel" hidden>
+  <div class="top"><button class="ico" onclick="fermerSerie()">←</button></div>
+  <h2 id="serieTitre"></h2>
+  <select id="saison" hidden></select>
+  <ul id="eps"></ul>
+</section>
+
+<section id="panel" class="panel" hidden>
+  <div class="top"><h2>⚙️ Compte</h2><button class="ico" onclick="togglePanel(false)">✕</button></div>
+  <p style="color:var(--mut);font-size:14px;margin:4px 0 12px">Cette application ne contient aucune chaîne. Entre les informations de ton propre abonnement (adresse du serveur, identifiant et mot de passe).</p>
+  <div class="cols">
+  <div>
+  <div class="grp">
+  <h3>🔗 Mon lien IPTV</h3>
+  <select id="cptSel" onchange="choisirCompte(this.value)"></select>
+  <div class="row">
+    <button class="btn" onclick="enregistrerCompte()">➕ AJOUTER CE LIEN À MA LISTE</button>
+    <button class="btn" onclick="supprimerCompte()">🗑 SUPPRIMER</button>
+  </div>
+  <input id="server" placeholder="http://serveur:port" inputmode="url" autocapitalize="off" autocomplete="off">
+  <input id="user" placeholder="Username" autocapitalize="off" autocomplete="username">
+  <input id="pass" type="password" placeholder="Password" autocomplete="current-password">
+  <button class="btn w" onclick="connecter()">CONNECTER</button>
+  <button class="btn" onclick="testerServeur()">🔍 TESTER SERVEUR</button>
+  <button class="btn" onclick="testerReseau()">🌐 TEST RÉSEAU</button>
+  </div>
+  </div>
+  <div>
+  <div class="grp">
+  <h3>▶ Lecture</h3>
+  <div class="row">
+    <button class="btn" id="btnLect" onclick="toggleLecteur()"></button>
+    <button class="btn" id="btnFmt" onclick="toggleFormat()"></button>
+  </div>
+  <button class="btn" id="btnExt" onclick="toggleExt()" hidden></button>
+  <button class="btn" id="btnFb" onclick="toggleFb()" hidden></button>
+  </div>
+  <div class="grp">
+  <h3>🎨 Apparence</h3>
+  <div class="row">
+    <button class="btn" id="btnTheme" onclick="toggleTheme()"></button>
+    <button class="btn" id="btnTaille" onclick="toggleTaille()"></button>
+  </div>
+  </div>
+  <div class="grp">
+  <h3>📂 Playlists M3U</h3>
+  <p style="color:var(--mut);font-size:14px;margin:0 0 8px">Ajoute une playlist (lien .m3u ou fichier) que tu as le droit d’utiliser : tes propres vidéos, ou une chaîne qui autorise sa diffusion.</p>
+  <input id="m3uUrl" placeholder="https://exemple.com/liste.m3u" inputmode="url" autocapitalize="off" autocomplete="off">
+  <button class="btn w" onclick="ajouterPlaylist()">AJOUTER LA PLAYLIST</button>
+  <input type="file" id="m3uFile" accept=".m3u,.m3u8,.txt,audio/x-mpegurl,application/x-mpegurl,application/vnd.apple.mpegurl,text/plain,application/octet-stream" hidden>
+  <button class="btn" onclick="$('m3uFile').click()">📂 IMPORTER UN FICHIER .M3U</button>
+  <button class="btn" onclick="supprimerPlaylist()">SUPPRIMER LA PLAYLIST AFFICHÉE</button>
+  </div>
+  </div>
+  </div>
+  <p style="color:var(--mut);font-size:12px;margin-top:14px">Version 3.1 (Play Store)</p>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const enc = encodeURIComponent;
+const jget = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
+const jset = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+
+let S = localStorage.getItem('server') || '';
+let U = localStorage.getItem('user') || '';
+let P = localStorage.getItem('pass') || '';
+let mode = localStorage.getItem('mode') || 'page';
+let fmt = localStorage.getItem('fmt') || 'm3u8';
+let tab = 'live', cat = '', q = '', limit = 60, view = [], only4k = false;
+const cache = {}, cats = {};
+let favs = jget('favs', []), recent = jget('recent', []);
+let dl = '', dn = '', curKey = '', hls = null, wd = null, fill = true;
+const LECTEURS = [
+  ['@interne', 'LECTEUR RMUSS (intégré)'],
+  ['', 'CHOIX À CHAQUE FOIS'],
+  ['com.kmplayer', 'KMPLAYER'],
+  ['co.wuffy.player', 'WUFFY PLAYER'],
+  ['org.videolan.vlc', 'VLC'],
+  ['com.mxtech.videoplayer.ad', 'MX PLAYER']
+];
+let extIdx = Math.min(parseInt(localStorage.getItem('extIdx2') || '0', 10) || 0, LECTEURS.length - 1);
+async function lancerExterne() {
+  const pk = LECTEURS[extIdx][0];
+  if (pk === '@interne' && window.RmussNative.playInternal) {
+    let epg = '[]';
+    if (curItem && curItem.t === 'live') {
+      try {
+        const l = await Promise.race([chargerEpg(curItem), new Promise((_, rej) => setTimeout(rej, 2500))]);
+        epg = JSON.stringify(l.map(e => ({ t: e.titre, s: e.debut, e: e.fin })));
+      } catch (e) {}
+    }
+    // liste des chaînes affichées, pour passer à la précédente / suivante dans le lecteur
+    let items = view.filter(x => x.t !== 'series' && x.t !== 'ep');
+    let pos = curItem ? items.findIndex(x => key(x) === key(curItem)) : -1;
+    let liste;
+    if (pos < 0) { liste = [{ n: dn, u: dl }]; pos = 0; }
+    else {
+      const debut = Math.max(0, pos - 150);
+      liste = items.slice(debut, debut + 300).map(x => ({ n: x.name, u: mk(x) }));
+      pos -= debut;
+    }
+    window.RmussNative.playInternal(dl, dn, epg, JSON.stringify(liste), pos, FALLBACKS[fbIdx][0]);
+  } else {
+    window.RmussNative.playVideo(dl, pk === '@interne' ? '' : pk);
+  }
+}
+const pl = $('player');
+const IN_APP = /; wv\)/.test(navigator.userAgent);
+const NATIVE = !!window.RmussNative;
+pl.style.objectFit = 'fill';
+
+const key = it => it.t + ':' + it.id;
+const slim = it => ({ t: it.t, id: it.id, name: it.name, cat: it.cat, ext: it.ext, url: it.url });
+const setStatus = t => { $('status').textContent = t; };
+
+/* ---------- réseau ---------- */
+async function fpx(u) {
+  const erreurs = [];
+  const http = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.CapacitorHttp;
+  if (http && http.get) {
+    try {
+      etape('Connexion au serveur (requête native)…');
+      const r = await http.get({ url: u, responseType: 'text', connectTimeout: 12000, readTimeout: 25000, headers: { 'User-Agent': 'VLC/3.0.20 LibVLC/3.0.20' } });
+      if (r.data && typeof r.data === 'object') return r.data;
+      try { return JSON.parse(String(r.data)); }
+      catch (e) { erreurs.push('appli : réponse non valide (HTTP ' + r.status + ')'); }
+    } catch (e) {
+      erreurs.push('appli : ' + (e && e.message ? e.message : e));
+    }
+  }
+  const essais = [u];
+  for (let k = 0; k < essais.length; k++) {
+    const url = essais[k];
+    const nom = k === 0 ? 'direct' : url.split('/')[2];
+    etape('Connexion au serveur… (' + nom + ')');
+    try {
+      const ctrl = new AbortController();
+      const to = setTimeout(() => ctrl.abort(), 12000);
+      const r = await fetch(url, { signal: ctrl.signal });
+      clearTimeout(to);
+      if (!r.ok) { erreurs.push(nom + ' : HTTP ' + r.status); continue; }
+      const txt = await r.text();
+      try { return JSON.parse(txt); } catch (e) { erreurs.push(nom + ' : réponse non valide'); }
+    } catch (e) {
+      erreurs.push(nom + ' : ' + (e.name === 'AbortError' ? 'délai dépassé' : e.message));
+    }
+  }
+  throw new Error('Impossible de joindre le serveur.\n' + erreurs.join('\n') + "\n\nVérifie la connexion internet de la box, l'adresse et le port, et que l'abonnement est actif. Le bouton « TEST RÉSEAU » dans ⚙️ aide à trouver la cause.");
+}
+
+function apiUrl(action, extra) {
+  return S + '/player_api.php?username=' + enc(U) + '&password=' + enc(P) + '&action=' + action + (extra || '');
+}
+
+function mk(it) {
+  if (it.t === 'm3u') return it.url;
+  const b = enc(U) + '/' + enc(P) + '/' + it.id;
+  if (it.t === 'live') return S + '/live/' + b + '.' + fmt;
+  if (it.t === 'vod') return S + '/movie/' + b + '.' + (it.ext || 'mp4');
+  return S + '/series/' + b + '.' + (it.ext || 'mp4');
+}
+
+/* ---------- compte ---------- */
+function lireChamps() {
+  const s = $('server').value.trim().replace(/\/+$/, '');
+  const u = $('user').value.trim();
+  const p = $('pass').value.trim();
+  if (!s || !u || !p) { alert('Remplis tout'); return false; }
+  S = /^https?:\/\//i.test(s) ? s : 'http://' + s;
+  U = u; P = p;
+  localStorage.setItem('server', S);
+  localStorage.setItem('user', U);
+  localStorage.setItem('pass', P);
+  return true;
+}
+
+function togglePanel(open) {
+  const p = $('panel');
+  const o = open === undefined ? p.hidden : open;
+  p.hidden = !o;
+  if (o) {
+    majComptes(); empiler(); $('server').value = S; $('user').value = U; $('pass').value = P;
+    if (window.matchMedia('(min-width:900px)').matches) setTimeout(() => $('cptSel').focus(), 60);
+  }
+}
+
+/* ---------- plusieurs liens (comptes) ---------- */
+const MAX_COMPTES = 5;
+let comptes = jget('comptes', []);
+
+function nomCompte() {
+  let h = S;
+  try { h = new URL(S).hostname; } catch (e) {}
+  return 'Lien ' + (comptes.length + 1) + ' (' + h.slice(0, 22) + ')';
+}
+function indexCompte() { return comptes.findIndex(c => c.s === S && c.u === U && c.p === P); }
+
+function majComptes() {
+  const sel = $('cptSel');
+  sel.textContent = '';
+  sel.add(new Option(comptes.length ? 'Mes liens (' + comptes.length + '/' + MAX_COMPTES + ') - choisis pour changer' : 'Aucun lien enregistré (max ' + MAX_COMPTES + ')', ''));
+  comptes.forEach((c, i) => sel.add(new Option(c.nom, String(i))));
+  const cur = indexCompte();
+  sel.value = cur >= 0 ? String(cur) : '';
+}
+
+function enregistrerCompte() {
+  if (!lireChamps()) return;
+  if (indexCompte() >= 0) { alert('Ce lien est déjà dans ta liste.'); majComptes(); return; }
+  if (comptes.length >= MAX_COMPTES) { alert('Tu as déjà ' + MAX_COMPTES + ' liens. Supprime-en un pour en ajouter un autre.'); return; }
+  comptes.push({ nom: nomCompte(), s: S, u: U, p: P });
+  jset('comptes', comptes);
+  majComptes();
+  alert('Lien ajouté (' + comptes.length + '/' + MAX_COMPTES + ').');
+}
+
+function autoEnregistrer() {
+  if (indexCompte() >= 0 || comptes.length >= MAX_COMPTES || !S) return;
+  comptes.push({ nom: nomCompte(), s: S, u: U, p: P });
+  jset('comptes', comptes);
+}
+
+async function choisirCompte(v) {
+  if (v === '') return;
+  const c = comptes[Number(v)];
+  if (!c) return;
+  $('server').value = c.s;
+  $('user').value = c.u;
+  $('pass').value = c.p;
+  for (const k in epgCache) delete epgCache[k];
+  await connecter();
+}
+
+function supprimerCompte() {
+  const v = $('cptSel').value;
+  if (v === '') { alert("Choisis d'abord un lien dans la liste."); return; }
+  if (!confirm('Supprimer ce lien de la liste ?')) return;
+  comptes.splice(Number(v), 1);
+  jset('comptes', comptes);
+  majComptes();
+}
+
+async function connecter() {
+  if (!lireChamps()) return;
+  for (const k in cache) delete cache[k];
+  togglePanel(false);
+  const ok = await selectTab(['live', 'vod', 'series'].includes(tab) ? tab : 'live');
+  if (!ok) togglePanel(true);
+  else autoEnregistrer();
+}
+
+async function requete(url) {
+  const http = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.CapacitorHttp;
+  if (http && http.get) {
+    const r = await http.get({ url, responseType: 'text', connectTimeout: 8000, readTimeout: 8000, headers: { 'User-Agent': 'VLC/3.0.20 LibVLC/3.0.20' } });
+    return r.status;
+  }
+  const ctrl = new AbortController();
+  const to = setTimeout(() => ctrl.abort(), 8000);
+  try {
+    const r = await fetch(url, { mode: 'no-cors', signal: ctrl.signal });
+    return r.status || 'ok';
+  } finally {
+    clearTimeout(to);
+  }
+}
+
+async function testerReseau() {
+  chargement('Test du réseau…');
+  const out = [];
+  const essai = async (nom, url) => {
+    etape('Test : ' + nom + '…');
+    const t0 = Date.now();
+    try {
+      const st = await requete(url);
+      out.push('✔ ' + nom + ' : joignable (code ' + st + ', ' + (Date.now() - t0) + ' ms)');
+    } catch (e) {
+      out.push('✘ ' + nom + ' : échec (' + (e && e.message ? e.message : e) + ')');
+    }
+  };
+  await essai('Internet en https', 'https://www.google.com/generate_204');
+  await essai('Internet en http', 'http://connectivitycheck.gstatic.com/generate_204');
+  if (S) await essai('Ton serveur IPTV', S + '/player_api.php?username=' + enc(U) + '&password=' + enc(P));
+  else out.push('Serveur IPTV : aucun compte saisi');
+  chargement();
+  alert(out.join('\n') + "\n\nDate et heure de l'appareil : " + new Date().toLocaleString('fr-FR'));
+}
+
+async function testerServeur() {
+  if (!lireChamps()) return;
+  setStatus('TEST...');
+  try {
+    const d = await fpx(apiUrl('get_live_streams'));
+    if (!Array.isArray(d)) throw new Error('Identifiants refusés ou réponse invalide');
+    setStatus('SERVEUR OK - ' + d.length + ' chaînes');
+    alert('OK ' + d.length + ' chaînes');
+  } catch (e) {
+    setStatus('ERREUR');
+    alert(e.message);
+  }
+}
+
+/* ---------- chargement ---------- */
+const ACTIONS = {
+  live:   ['get_live_streams', 'get_live_categories'],
+  vod:    ['get_vod_streams', 'get_vod_categories'],
+  series: ['get_series', 'get_series_categories']
+};
+
+async function charger(t) {
+  setStatus('CHARGEMENT...');
+  chargement('Chargement de ta liste…');
+  try {
+    const [a, c] = ACTIONS[t];
+    const [d, cd] = await Promise.all([fpx(apiUrl(a)), fpx(apiUrl(c)).catch(() => [])]);
+    if (!Array.isArray(d)) throw new Error('Identifiants refusés ou réponse invalide');
+
+    let items = d.map(o => {
+      const id = o.stream_id || o.series_id;
+      return {
+        t, id,
+        name: o.name || ('#' + id),
+        cat: String(o.category_id == null ? '' : o.category_id),
+        ext: o.container_extension || (t === 'vod' ? 'mp4' : '')
+      };
+    });
+
+    const noms = {};
+    (Array.isArray(cd) ? cd : []).forEach(c2 => { noms[String(c2.category_id)] = c2.category_name; });
+    const vus = new Set(items.map(x => x.cat));
+    cats[t] = [...vus].filter(Boolean)
+      .map(id => ({ id, name: noms[id] || ('Catégorie ' + id) }))
+      .sort((x, y) => x.name.localeCompare(y.name));
+
+    cache[t] = items;
+    setStatus('CONNECTÉ');
+    chargement();
+    return true;
+  } catch (e) {
+    chargement();
+    setStatus('ERREUR');
+    alert(e.message);
+    return false;
+  }
+}
+
+/* ---------- onglets / liste ---------- */
+/* ---------- indicateur de chargement ---------- */
+let ldTimer = null, ldT0 = 0;
+function chargement(msg) {
+  const el = $('loader');
+  clearInterval(ldTimer);
+  if (!msg) { el.hidden = true; return; }
+  ldT0 = Date.now();
+  $('loaderMsg').textContent = msg;
+  $('loaderSub').textContent = '0 s';
+  el.hidden = false;
+  ldTimer = setInterval(() => { $('loaderSub').textContent = Math.round((Date.now() - ldT0) / 1000) + ' s'; }, 500);
+}
+function etape(txt) { $('loaderMsg').textContent = txt; }
+
+/* ---------- playlists M3U ---------- */
+let playlists = jget('m3uList', []);
+const plCache = {};
+let plActive = localStorage.getItem('plActive') || (playlists[0] && playlists[0].url) || '';
+
+async function fetchTexte(u) {
+  const erreurs = [];
+  const valide = t => typeof t === 'string' && (t.includes('#EXTM3U') || t.includes('#EXTINF'));
+  // Certains serveurs renvoient le fichier encodé en base64 : on le décode
+  const decoder = t => {
+    try { return new TextDecoder().decode(Uint8Array.from(atob(String(t).trim()), c => c.charCodeAt(0))); }
+    catch (e) { return ''; }
+  };
+
+  // 1) Dans l'appli : requête native (pas de blocage CORS), réponse forcée en texte
+  const http = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.CapacitorHttp;
+  if (http && http.get) {
+    try {
+      etape('Téléchargement de la playlist (requête native)…');
+      const r = await http.get({ url: u, responseType: 'text', connectTimeout: 15000, readTimeout: 20000 });
+      let t = typeof r.data === 'string' ? r.data : '';
+      if (!valide(t)) t = decoder(t);
+      if (valide(t)) return t;
+      erreurs.push('appli : réponse non valide (HTTP ' + r.status + ')');
+    } catch (e) {
+      erreurs.push('appli : ' + (e && e.message ? e.message : e));
+    }
+  }
+
+  // 2) Navigateur : connexion directe, puis deux relais en secours
+  const essais = [u];
+  for (const url of essais) {
+    const nom = url === u ? 'direct' : url.split('/')[2];
+    etape('Téléchargement : ' + (nom === 'direct' ? 'connexion directe' : 'relais ' + nom) + '…');
+    try {
+      const ctrl = new AbortController();
+      const to = setTimeout(() => ctrl.abort(), 20000);
+      const r = await fetch(url, { signal: ctrl.signal });
+      clearTimeout(to);
+      if (!r.ok) { erreurs.push(nom + ' : HTTP ' + r.status); continue; }
+      let txt = await r.text();
+      if (!valide(txt)) txt = decoder(txt);
+      if (valide(txt)) return txt;
+      erreurs.push(nom + " : ce n'est pas une playlist M3U");
+    } catch (e) {
+      erreurs.push(nom + ' : ' + (e.name === 'AbortError' ? 'délai dépassé' : e.message));
+    }
+  }
+  throw new Error('Impossible de charger la playlist.\n' + erreurs.join('\n') + '\n\nTon réseau bloque peut-être ce site. Essaie en Wi-Fi, ou importe un fichier .m3u depuis ⚙️.');
+}
+
+function parserM3U(txt) {
+  const out = [];
+  let info = null;
+  txt.split(/\r?\n/).forEach(l => {
+    l = l.trim();
+    if (l.startsWith('#EXTINF')) {
+      const m = l.match(/group-title="([^"]*)"/i);
+      const n = l.lastIndexOf(',');
+      info = { name: (n >= 0 ? l.slice(n + 1) : '').trim(), cat: m ? m[1].trim() : '' };
+    } else if (l && !l.startsWith('#') && /^https?:\/\//i.test(l)) {
+      out.push({ t: 'm3u', id: l, url: l, name: (info && info.name) || l, cat: (info && info.cat) || '' });
+      info = null;
+    }
+  });
+  return out;
+}
+
+async function chargerPlaylist() {
+  const sel = $('plSel');
+  sel.textContent = '';
+  playlists.forEach(p => sel.add(new Option(p.nom, p.url)));
+  if (!playlists.length) { cache.m3u = []; cats.m3u = []; return true; }
+  if (!playlists.some(p => p.url === plActive)) plActive = playlists[0].url;
+  sel.value = plActive;
+  if (!plCache[plActive] && plActive.startsWith('fichier:')) {
+    const t = localStorage.getItem('m3uTxt:' + plActive);
+    if (t) plCache[plActive] = parserM3U(t);
+    else {
+      alert("Ce fichier n'est plus disponible : importe-le de nouveau.");
+      cache.m3u = []; cats.m3u = [];
+      return false;
+    }
+  }
+  if (!plCache[plActive]) {
+    $('liste').textContent = '';
+    $('count').textContent = 'Chargement…';
+    $('more').hidden = true;
+    chargement('Chargement de la playlist…');
+    try {
+      plCache[plActive] = parserM3U(await fetchTexte(plActive));
+      chargement();
+    } catch (e) {
+      chargement();
+      alert(e.message);
+      cache.m3u = []; cats.m3u = [];
+      return false;
+    }
+  }
+  cache.m3u = plCache[plActive];
+  cats.m3u = [...new Set(cache.m3u.map(x => x.cat).filter(Boolean))]
+    .sort((a, b) => a.localeCompare(b)).map(n => ({ id: n, name: n }));
+  return true;
+}
+
+async function ajouterPlaylist(url, nom) {
+  url = (url || $('m3uUrl').value).trim();
+  if (!/^https?:\/\//i.test(url)) { alert('Colle un lien qui commence par http:// ou https://'); return; }
+  setStatus('CHARGEMENT DE LA PLAYLIST...');
+  chargement('Chargement de la playlist…');
+  try {
+    const texte = await fetchTexte(url);
+    etape('Lecture de la liste…');
+    const items = parserM3U(texte);
+    if (!items.length) throw new Error('Aucune chaîne trouvée dans cette playlist.');
+    const nm = nom || decodeURIComponent(url.split('/').pop() || '').replace(/\.m3u8?$/i, '') || 'Playlist';
+    playlists = playlists.filter(p => p.url !== url);
+    playlists.unshift({ nom: nm, url });
+    playlists = playlists.slice(0, 20);
+    jset('m3uList', playlists);
+    plCache[url] = items;
+    plActive = url;
+    localStorage.setItem('plActive', url);
+    $('m3uUrl').value = '';
+    togglePanel(false);
+    await selectTab('m3u');
+    chargement();
+    setStatus(items.length + ' chaînes');
+  } catch (e) {
+    chargement();
+    setStatus('ERREUR');
+    alert(e.message);
+  }
+}
+
+$('m3uFile').addEventListener('change', e => {
+  const f = e.target.files && e.target.files[0];
+  e.target.value = '';
+  if (!f) return;
+  chargement('Lecture du fichier…');
+  const rd = new FileReader();
+  rd.onload = () => {
+    try {
+      const txt = String(rd.result || '');
+      const items = parserM3U(txt);
+      if (!items.length) throw new Error('Aucune chaîne trouvée dans ce fichier.');
+      const url = 'fichier:' + f.name;
+      try { localStorage.setItem('m3uTxt:' + url, txt); }
+      catch (err) { alert("Fichier trop gros pour être gardé : il sera perdu à la fermeture de l'appli."); }
+      playlists = playlists.filter(p => p.url !== url);
+      playlists.unshift({ nom: f.name.replace(/\.m3u8?$/i, ''), url });
+      playlists = playlists.slice(0, 20);
+      jset('m3uList', playlists);
+      plCache[url] = items;
+      plActive = url;
+      localStorage.setItem('plActive', url);
+      chargement();
+      togglePanel(false);
+      selectTab('m3u');
+      setStatus(items.length + ' chaînes');
+    } catch (err) {
+      chargement();
+      setStatus('ERREUR');
+      alert(err.message);
+    }
+  };
+  rd.onerror = () => { chargement(); alert('Impossible de lire ce fichier.'); };
+  rd.readAsText(f);
+});
+
+async function choisirPlaylist(u) {
+  plActive = u;
+  localStorage.setItem('plActive', u);
+  await selectTab('m3u');
+}
+
+function supprimerPlaylist() {
+  if (!plActive) { alert("Aucune playlist à supprimer."); return; }
+  if (!confirm('Supprimer cette playlist de la liste ?')) return;
+  playlists = playlists.filter(p => p.url !== plActive);
+  jset('m3uList', playlists);
+  delete plCache[plActive];
+  localStorage.removeItem('m3uTxt:' + plActive);
+  plActive = playlists[0] ? playlists[0].url : '';
+  localStorage.setItem('plActive', plActive);
+  togglePanel(false);
+  selectTab('m3u');
+}
+
+async function selectTab(t) {
+  tab = t; cat = ''; q = ''; limit = 60;
+  $('search').value = '';
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+  const stream = !!ACTIONS[t];
+  $('cat').hidden = !(stream || t === 'm3u');
+  $('plSel').hidden = t !== 'm3u';
+  let ok = true;
+  if (t === 'm3u') {
+    ok = await chargerPlaylist();
+    if (tab !== t) return ok;
+    fillCats();
+  }
+  if (stream) {
+    if (!S) { togglePanel(true); return false; }
+    if (!cache[t]) {
+      $('liste').textContent = '';
+      $('count').textContent = 'Chargement…';
+      $('more').hidden = true;
+      ok = await charger(t);
+      if (tab !== t) return ok;
+    }
+    fillCats();
+  }
+  render();
+  return ok;
+}
+
+function fillCats() {
+  const sel = $('cat');
+  sel.textContent = '';
+  sel.add(new Option('Toutes les catégories', ''));
+  (cats[tab] || []).forEach(c => sel.add(new Option(c.name, c.id)));
+}
+
+function courante() {
+  let b = tab === 'fav' ? favs : tab === 'recent' ? recent : (cache[tab] || []);
+  if (cat) b = b.filter(x => x.cat === cat);
+  if (only4k) b = b.filter(x => /4k|uhd|2160/i.test(x.name));
+  if (q) { const k = q.toLowerCase(); b = b.filter(x => x.name.toLowerCase().includes(k)); }
+  return b;
+}
+
+const ICONES = { live: '📺 ', vod: '🎬 ', series: '📚 ' };
+
+function render() {
+  view = courante();
+  const ul = $('liste');
+  const f = document.createDocumentFragment();
+  view.slice(0, limit).forEach((it, i) => {
+    const li = document.createElement('li');
+    li.dataset.i = i;
+    if (key(it) === curKey) li.classList.add('active');
+    const nm = document.createElement('div');
+    nm.className = 'nm';
+    nm.tabIndex = 0;
+    nm.setAttribute('role', 'button');
+    nm.textContent = ((tab === 'fav' || tab === 'recent') ? ICONES[it.t] || '' : '') + it.name;
+    const st = document.createElement('button');
+    st.className = 'star';
+    st.textContent = estFav(it) ? '★' : '☆';
+    if (it.t === 'live') {
+      const inf = document.createElement('button');
+      inf.className = 'info';
+      inf.textContent = 'ℹ️';
+      li.append(nm, inf, st);
+    } else {
+      li.append(nm, st);
+    }
+    f.appendChild(li);
+  });
+  ul.textContent = '';
+  ul.appendChild(f);
+  let txt = view.length + ' élément' + (view.length > 1 ? 's' : '');
+  if (!view.length && tab === 'fav') txt = 'Aucun favori : appuie sur ☆ à côté d\'un titre';
+  if (!view.length && tab === 'recent') txt = 'Rien regardé pour le moment';
+  if (!view.length && tab === 'm3u') txt = playlists.length ? 'Aucune chaîne' : 'Aucune playlist : ajoutes-en une dans ⚙️ (Playlists M3U)';
+  $('count').textContent = txt;
+  $('more').hidden = view.length <= limit;
+}
+
+$('liste').addEventListener('click', e => {
+  const li = e.target.closest('li');
+  if (!li) return;
+  const it = view[+li.dataset.i];
+  if (!it) return;
+  if (e.target.closest('.info')) { ouvrirEpg(it); return; }
+  if (e.target.closest('.star')) { toggleFav(it, e.target.closest('.star')); return; }
+  jouer(it);
+});
+let tm;
+$('search').addEventListener('input', e => {
+  clearTimeout(tm);
+  tm = setTimeout(() => { q = e.target.value.trim(); limit = 60; render(); }, 200);
+});
+$('cat').addEventListener('change', e => { cat = e.target.value; limit = 60; render(); });
+$('more').addEventListener('click', () => { limit += 60; render(); });
+
+/* ---------- favoris / récents ---------- */
+const estFav = it => favs.some(x => key(x) === key(it));
+
+function toggleFav(it, btn) {
+  if (estFav(it)) favs = favs.filter(x => key(x) !== key(it));
+  else favs.unshift(slim(it));
+  jset('favs', favs);
+  if (tab === 'fav') render(); else btn.textContent = estFav(it) ? '★' : '☆';
+}
+
+function addRecent(it) {
+  recent = recent.filter(x => key(x) !== key(it));
+  recent.unshift(slim(it));
+  recent = recent.slice(0, 20);
+  jset('recent', recent);
+}
+
+/* ---------- séries ---------- */
+async function ouvrirSerie(it) {
+  addRecent(it);
+  empiler();
+  $('serie').hidden = false;
+  $('serieTitre').textContent = it.name;
+  $('saison').hidden = true;
+  $('eps').textContent = 'Chargement…';
+  try {
+    const d = await fpx(apiUrl('get_series_info', '&series_id=' + enc(it.id)));
+    const eps = d && d.episodes;
+    if (!eps || !Object.keys(eps).length) throw new Error('Aucun épisode trouvé');
+    const saisons = Object.keys(eps).sort((a, b) => a - b);
+    const sel = $('saison');
+    sel.textContent = '';
+    saisons.forEach(s => sel.add(new Option('Saison ' + s, s)));
+    sel.hidden = false;
+    const show = s => {
+      const ul = $('eps');
+      ul.textContent = '';
+      (eps[s] || []).forEach((e, i) => {
+        const n = e.episode_num || (i + 1);
+        const li = document.createElement('li');
+        li.tabIndex = 0;
+        li.textContent = '▶ Épisode ' + n + (e.title ? ' – ' + e.title : '');
+        li.onclick = () => jouer(
+          { t: 'ep', id: e.id, ext: e.container_extension || 'mp4', name: it.name, cat: '' },
+          it.name + ' S' + s + 'E' + n
+        );
+        ul.appendChild(li);
+      });
+    };
+    sel.onchange = () => show(sel.value);
+    show(saisons[0]);
+  } catch (e) {
+    $('eps').textContent = e.message;
+  }
+}
+function fermerSerie() { $('serie').hidden = true; }
+
+/* ---------- lecture ---------- */
+function jouer(it, nom) {
+  if (it.t === 'series') { ouvrirSerie(it); return; }
+  dl = mk(it);
+  dn = nom || it.name;
+  curKey = key(it);
+  if (it.t !== 'ep') addRecent(it);
+  $('now').hidden = false;
+  $('nowName').textContent = dn;
+  $('nowEpg').textContent = '';
+  curItem = it;
+  majEpgBar(it);
+  document.querySelectorAll('#liste li').forEach(li => {
+    const x = view[+li.dataset.i];
+    li.classList.toggle('active', !!x && key(x) === curKey);
+  });
+  if (mode === 'vlc' && (NATIVE || !IN_APP)) ouvrirVLC(); else lireIci();
+}
+
+function ouvrirVLC() {
+  if (!dl) { alert('Choisis un titre'); return; }
+  if (NATIVE) { setStatus('LECTURE : ' + dn); lancerExterne(); return; }
+  if (IN_APP) { lireIci(); return; }
+  const u = new URL(dl);
+  const scheme = u.protocol.replace(':', '');
+  setStatus('CHOISIS TON LECTEUR : ' + dn);
+  window.location.href = 'intent://' + u.host + u.pathname + u.search +
+    '#Intent;scheme=' + scheme + ';action=android.intent.action.VIEW;type=video/*;end';
+}
+
+let vchk = null;
+function arreter() {
+  if (hls) { hls.destroy(); hls = null; }
+  clearTimeout(wd);
+  clearTimeout(vchk);
+}
+
+// Son sans image = format vidéo non géré par le lecteur intégré (ex. 4K/HEVC)
+function verifierImage() {
+  if (pl.paused || pl.videoWidth > 0) return;
+  if (NATIVE) {
+    pl.pause();
+    setStatus('Image non prise en charge : ouverture dans le lecteur externe');
+    lancerExterne();
+  } else {
+    setStatus('Pas d’image avec le lecteur intégré : utilise VLC');
+  }
+}
+
+function lireIci() {
+  arreter();
+  vchk = setTimeout(verifierImage, 6000);
+  setStatus('LECTURE : ' + dn);
+  if (!IN_APP && window.Hls && Hls.isSupported() && dl.includes('.m3u8')) {
+    hls = new Hls({
+      maxBufferLength: 30,
+      maxMaxBufferLength: 60,
+      liveSyncDurationCount: 4,
+      manifestLoadingMaxRetry: 6,
+      levelLoadingMaxRetry: 6,
+      fragLoadingMaxRetry: 6
+    });
+    hls.loadSource(dl);
+    hls.attachMedia(pl);
+    hls.on(Hls.Events.MANIFEST_PARSED, () => pl.play().catch(() => {}));
+    hls.on(Hls.Events.ERROR, (e, d) => {
+      if (!d.fatal) return;
+      if (d.type === Hls.ErrorTypes.NETWORK_ERROR) hls.startLoad();
+      else if (d.type === Hls.ErrorTypes.MEDIA_ERROR) hls.recoverMediaError();
+      else { setStatus('ERREUR LECTURE - essaie VLC ou le format TS'); arreter(); }
+    });
+  } else {
+    pl.src = dl;
+    pl.play().catch(() => {});
+  }
+}
+
+pl.addEventListener('waiting', () => {
+  clearTimeout(wd);
+  wd = setTimeout(() => { if (mode === 'page' && dl) lireIci(); }, 10000);
+});
+pl.addEventListener('playing', () => clearTimeout(wd));
+pl.addEventListener('error', () => {
+  if (dl) setStatus('ERREUR VIDÉO (code ' + (pl.error ? pl.error.code : '?') + ') - essaie le format TS');
+});
+
+function pleinEcran() {
+  if (pl.requestFullscreen) pl.requestFullscreen();
+  else if (pl.webkitEnterFullscreen) pl.webkitEnterFullscreen();
+  pl.play().catch(() => {});
+}
+function remplissage() {
+  fill = !fill;
+  pl.style.objectFit = fill ? 'fill' : 'contain';
+  $('btnFill').textContent = fill ? 'REMPLISSAGE : OUI' : 'REMPLISSAGE : NON';
+}
+
+function majBoutons() {
+  $('btnLect').textContent = 'LECTEUR : ' + ((mode === 'vlc' && (NATIVE || !IN_APP)) ? 'VLC' : 'INTÉGRÉ');
+  $('btnFmt').textContent = 'FORMAT : ' + fmt.toUpperCase();
+  $('btnFmtTop').textContent = fmt.toUpperCase();
+  $('vwrap').hidden = !(mode === 'page' || (IN_APP && !NATIVE));
+  $('btnExt').hidden = !NATIVE;
+  $('btnFb').hidden = !NATIVE;
+  $('btnFb').textContent = 'SI LE LECTEUR S’ARRÊTE : ' + FALLBACKS[fbIdx][1];
+  $('btnExt').textContent = 'APP VIDÉO : ' + LECTEURS[extIdx][1];
+}
+function toggleLecteur() {
+  if (IN_APP && !NATIVE) { alert('Dans cette appli, VLC ne peut pas être ouvert : le lecteur intégré est utilisé.'); return; }
+  mode = mode === 'vlc' ? 'page' : 'vlc';
+  localStorage.setItem('mode', mode);
+  if (mode === 'vlc') { arreter(); pl.pause(); }
+  majBoutons();
+}
+const FALLBACKS = [
+  ['none', 'RIEN'],
+  ['', 'ME LAISSER CHOISIR'],
+  ['co.wuffy.player', 'WUFFY PLAYER'],
+  ['com.kmplayer', 'KMPLAYER'],
+  ['org.videolan.vlc', 'VLC'],
+  ['com.mxtech.videoplayer.ad', 'MX PLAYER']
+];
+let fbIdx = Math.min(parseInt(localStorage.getItem('fbIdx') || '1', 10) || 0, FALLBACKS.length - 1);
+function toggleFb() {
+  fbIdx = (fbIdx + 1) % FALLBACKS.length;
+  localStorage.setItem('fbIdx', String(fbIdx));
+  majBoutons();
+}
+
+function toggleExt() {
+  extIdx = (extIdx + 1) % LECTEURS.length;
+  localStorage.setItem('extIdx2', String(extIdx));
+  majBoutons();
+}
+function toggleFormat() {
+  fmt = fmt === 'm3u8' ? 'ts' : 'm3u8';
+  localStorage.setItem('fmt', fmt);
+  majBoutons();
+}
+
+/* ---------- guide des programmes (EPG) ---------- */
+const epgCache = {};
+let curItem = null;
+const b64 = s => {
+  try { return new TextDecoder().decode(Uint8Array.from(atob(s), c => c.charCodeAt(0))); }
+  catch (e) { return s || ''; }
+};
+const hm = ms => new Date(ms).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+
+async function chargerEpg(it) {
+  const c = epgCache[it.id];
+  if (c && Date.now() - c.t < 300000) return c.l;
+  const d = await fpx(apiUrl('get_short_epg', '&stream_id=' + enc(it.id) + '&limit=8'));
+  const l = ((d && d.epg_listings) || []).map(e => ({
+    titre: b64(e.title),
+    desc: b64(e.description),
+    debut: Number(e.start_timestamp) * 1000,
+    fin: Number(e.stop_timestamp) * 1000
+  })).filter(e => e.fin > e.debut);
+  epgCache[it.id] = { t: Date.now(), l };
+  return l;
+}
+
+async function majEpgBar(it) {
+  if (it.t !== 'live') return;
+  try {
+    const l = await chargerEpg(it);
+    if (curKey !== key(it)) return;
+    const n = Date.now();
+    const cur = l.find(e => e.debut <= n && n < e.fin);
+    const nxt = l.find(e => e.debut > n);
+    $('nowEpg').textContent = cur
+      ? 'Maintenant : ' + cur.titre + ' (' + hm(cur.debut) + ' – ' + hm(cur.fin) + ')'
+      : (nxt ? 'À suivre : ' + nxt.titre + ' à ' + hm(nxt.debut) : 'Programme non disponible');
+  } catch (e) {
+    $('nowEpg').textContent = '';
+  }
+}
+
+async function ouvrirEpg(it) {
+  empiler();
+  $('epg').hidden = false;
+  $('epgTitre').textContent = it.name;
+  const ul = $('epgListe');
+  ul.textContent = 'Chargement…';
+  try {
+    const l = await chargerEpg(it);
+    ul.textContent = '';
+    if (!l.length) { ul.textContent = "Aucun programme fourni par le serveur pour cette chaîne."; return; }
+    const n = Date.now();
+    l.forEach(e => {
+      const li = document.createElement('li');
+      if (e.debut <= n && n < e.fin) li.className = 'on';
+      const h = document.createElement('b');
+      h.textContent = hm(e.debut) + ' – ' + hm(e.fin) + '  ' + e.titre;
+      li.appendChild(h);
+      if (e.desc) { const p = document.createElement('p'); p.textContent = e.desc; li.appendChild(p); }
+      ul.appendChild(li);
+    });
+  } catch (e) {
+    ul.textContent = e.message;
+  }
+}
+function fermerEpg() { $('epg').hidden = true; }
+
+function toggle4k() {
+  only4k = !only4k;
+  $('btn4k').classList.toggle('on', only4k);
+  limit = 60;
+  render();
+}
+
+/* ---------- apparence ---------- */
+const THEMES = [['dore', 'DORÉ'], ['sombre', 'SOMBRE'], ['clair', 'CLAIR'], ['contraste', 'CONTRASTE ÉLEVÉ']];
+let themeIdx = Math.min(parseInt(localStorage.getItem('themeIdx2') || '0', 10) || 0, THEMES.length - 1);
+let grand = localStorage.getItem('taille') === 'grand';
+function appliquerApparence() {
+  document.documentElement.dataset.theme = THEMES[themeIdx][0];
+  document.documentElement.dataset.size = grand ? 'grand' : 'normal';
+  $('btnTheme').textContent = 'THÈME : ' + THEMES[themeIdx][1];
+  $('btnTaille').textContent = 'TEXTE : ' + (grand ? 'GRAND' : 'NORMAL');
+}
+function toggleTheme() {
+  themeIdx = (themeIdx + 1) % THEMES.length;
+  localStorage.setItem('themeIdx2', String(themeIdx));
+  appliquerApparence();
+}
+function toggleTaille() {
+  grand = !grand;
+  localStorage.setItem('taille', grand ? 'grand' : 'normal');
+  appliquerApparence();
+}
+
+/* ---------- télécommande ---------- */
+function empiler() { try { history.pushState({ p: 1 }, ''); } catch (e) {} }
+window.addEventListener('popstate', () => {
+  $('panel').hidden = true;
+  $('epg').hidden = true;
+  $('serie').hidden = true;
+});
+document.addEventListener('keydown', e => {
+  const a = document.activeElement;
+  if ((e.key === 'Enter' || e.keyCode === 23) && a && a.tabIndex === 0 &&
+      !/^(BUTTON|INPUT|SELECT|A|TEXTAREA)$/.test(a.tagName)) {
+    e.preventDefault();
+    a.click();
+  }
+});
+
+/* ---------- démarrage ---------- */
+appliquerApparence();
+majBoutons();
+selectTab(!S && playlists.length ? 'm3u' : 'live');
+</script>
+</body>
+</html>
