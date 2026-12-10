@@ -1,15 +1,25 @@
 {
   "name": "RMUSS TV",
   "short_name": "RMUSS TV",
-  "start_url": ".",
+  "description": "Lecteur IPTV pour regarder vos propres chaines, films et series avec votre abonnement personnel.",
+  "lang": "fr",
+  "start_url": "./index.html",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#0a0907",
   "theme_color": "#0a0907",
   "icons": [
     {
-      "src": "logo.png",
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }
