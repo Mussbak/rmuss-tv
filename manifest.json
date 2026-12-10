@@ -1,0 +1,15 @@
+{
+  "name": "RMUSS TV",
+  "short_name": "RMUSS TV",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#0a0907",
+  "theme_color": "#0a0907",
+  "icons": [
+    {
+      "src": "logo.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
