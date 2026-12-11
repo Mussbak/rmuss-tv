@@ -232,7 +232,7 @@ const jset = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } cat
 let S = localStorage.getItem('server') || '';
 let U = localStorage.getItem('user') || '';
 let P = localStorage.getItem('pass') || '';
-let mode = localStorage.getItem('mode') || 'page';
+let mode = localStorage.getItem('mode') || (window.RmussNative ? 'vlc' : 'page');
 let fmt = localStorage.getItem('fmt') || 'm3u8';
 let tab = 'live', cat = '', q = '', limit = 60, view = [], only4k = false;
 const cache = {}, cats = {};
@@ -1144,5 +1144,65 @@ window.fetch = async function(url, opt){
 <footer style="text-align:center;padding:20px 12px 90px;color:var(--mut);font-size:13px">
 <a href="privacy.html" style="color:var(--acc)">Politique de confidentialité</a> • © 2026 RMUSS TV
 </footer>
+  <!-- ===== CORRECTIFS RMUSS : à coller dans index.html, juste avant </body> ===== -->
+<script>
+(function () {
+  const AFFICHER_M3U = true;   // false = garder les cases M3U cachées (Play Store)
+
+  /* 1) Retire le « correctif » qui envoyait tes identifiants à un site tiers (allorigins) */
+  try { if (typeof _oldFetch === 'function') window.fetch = _oldFetch; } catch (e) {}
+
+  /* 2) Lecteur par défaut dans l'APK : lecteur natif (RMUSS / VLC / Wuffy…) */
+  try {
+    if (window.RmussNative && !localStorage.getItem('mode')) { mode = 'vlc'; majBoutons(); }
+  } catch (e) {}
+
+  /* 3) Affiche les cases « Playlists M3U » dans ⚙️ */
+  if (AFFICHER_M3U) {
+    document.querySelectorAll('#panel .grp').forEach(g => { if (g.style.display === 'none') g.style.display = ''; });
+  }
+
+  /* 4) Focus de départ sur l'adresse du serveur (l'ancien focus visait un champ caché) */
+  try {
+    const ancien = togglePanel;
+    togglePanel = function (o) {
+      ancien(o);
+      const p = $('panel');
+      if (!p.hidden && window.matchMedia('(min-width:900px)').matches) {
+        setTimeout(() => { if (!p.contains(document.activeElement)) $('server').focus(); }, 150);
+      }
+    };
+  } catch (e) {}
+
+  /* 5) Télécommande : ↑ ↓ ← → dans ⚙️, avec défilement jusqu'en bas */
+  const st = document.createElement('style');
+  st.textContent = '#panel{padding-bottom:45vh!important;scroll-behavior:smooth}';
+  document.head.appendChild(st);
+  document.addEventListener('keydown', e => {
+    const p = document.getElementById('panel');
+    if (!p || p.hidden) return;
+    const d = { 38: 'U', 40: 'D', 37: 'L', 39: 'R', 19: 'U', 20: 'D', 21: 'L', 22: 'R' }[e.keyCode];
+    if (!d) return;
+    const a = document.activeElement;
+    if (a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.type !== 'file' && (d === 'L' || d === 'R')) return;
+    const els = [...p.querySelectorAll('button,input,select')]
+      .filter(x => !x.disabled && !x.hidden && x.type !== 'file' && x.getClientRects().length);
+    e.preventDefault();
+    if (!els.includes(a)) { if (els[0]) els[0].focus(); return; }
+    const r = a.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    let best = null, bd = 1e9;
+    els.forEach(x => {
+      if (x === a) return;
+      const q = x.getBoundingClientRect(), dx = q.left + q.width / 2 - cx, dy = q.top + q.height / 2 - cy;
+      if (!(d === 'D' ? dy > 5 : d === 'U' ? dy < -5 : d === 'R' ? dx > 5 : dx < -5)) return;
+      const dist = (d === 'U' || d === 'D') ? Math.abs(dy) + Math.abs(dx) * 2 : Math.abs(dx) + Math.abs(dy) * 2;
+      if (dist < bd) { bd = dist; best = x; }
+    });
+    if (best) { best.focus(); best.scrollIntoView({ block: 'center', inline: 'nearest' }); }
+    else if (d === 'D' || d === 'U') p.scrollBy(0, d === 'D' ? 300 : -300);
+  }, true);
+})();
+</script>
+
 </body>
 </html>
