@@ -1125,6 +1125,7 @@ appliquerApparence();
 majBoutons();
 selectTab(!S && playlists.length ? 'm3u' : 'live');
   setTimeout(()=>{ const s=document.getElementById('splash'); if(s) s.style.display='none'; }, 2500);
+  if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js'); }
 </script>
 <footer style="text-align:center;padding:20px 12px 90px;color:var(--mut);font-size:13px">
 <a href="privacy.html" style="color:var(--acc)">Politique de confidentialité</a> • © 2026 RMUSS TV
