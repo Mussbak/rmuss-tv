@@ -1126,6 +1126,20 @@ majBoutons();
 selectTab(!S && playlists.length ? 'm3u' : 'live');
   setTimeout(()=>{ const s=document.getElementById('splash'); if(s) s.style.display='none'; }, 2500);
   if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js'); }
+  // Correctif blocage Chrome http -> https
+const _oldFetch = window.fetch;
+window.fetch = async function(url, opt){
+  try{
+    const r = await _oldFetch(url, opt);
+    if(r.ok) return r;
+    throw new Error('HTTP '+r.status);
+  }catch(e){
+    if(typeof url === 'string' && url.startsWith('http://')){
+      return _oldFetch('https://api.allorigins.win/raw?url=' + encodeURIComponent(url), opt);
+    }
+    throw e;
+  }
+};
 </script>
 <footer style="text-align:center;padding:20px 12px 90px;color:var(--mut);font-size:13px">
 <a href="privacy.html" style="color:var(--acc)">Politique de confidentialité</a> • © 2026 RMUSS TV
